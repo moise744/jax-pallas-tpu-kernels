@@ -1,0 +1,58 @@
+{
+  "backend": "cpu",
+  "device_kind": "cpu",
+  "compile_seconds": 11.91,
+  "args": {
+    "steps": 120,
+    "batch": 16,
+    "seq": 64,
+    "vocab": 64,
+    "d_model": 128,
+    "heads": 4,
+    "layers": 2,
+    "d_ff": 512,
+    "lr": 0.003,
+    "attention": "pallas",
+    "norm": "pallas",
+    "dtype": "float32",
+    "mesh": "2,4",
+    "cpu_devices": 8,
+    "log_every": 20,
+    "out": null
+  },
+  "params": 533120,
+  "final_loss": 0.0946,
+  "chance_loss": 4.1271,
+  "log": [
+    {
+      "step": 20,
+      "loss": 4.012,
+      "tokens_per_s": 1277
+    },
+    {
+      "step": 40,
+      "loss": 3.7455,
+      "tokens_per_s": 2594
+    },
+    {
+      "step": 60,
+      "loss": 1.2966,
+      "tokens_per_s": 3093
+    },
+    {
+      "step": 80,
+      "loss": 0.1867,
+      "tokens_per_s": 2529
+    },
+    {
+      "step": 100,
+      "loss": 0.1011,
+      "tokens_per_s": 2812
+    },
+    {
+      "step": 119,
+      "loss": 0.0946,
+      "tokens_per_s": 5381
+    }
+  ]
+}
