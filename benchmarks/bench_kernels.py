@@ -37,6 +37,16 @@ def bench(fn: Callable, *args, warmup: int = 3, iters: int = 20) -> float:
     return statistics.median(times)
 
 
+def timed(fn: Callable, *args) -> float | str:
+    """Median ms, or the error class (e.g. an out-of-memory RESOURCE_EXHAUSTED) as a string."""
+    try:
+        return bench(fn, *args) * 1e3
+    except Exception as e:  # noqa: BLE001 - record and continue with the next case
+        msg = str(e)
+        return "OOM" if "RESOURCE_EXHAUSTED" in msg or "out of memory" in msg.lower() \
+            else f"error: {type(e).__name__}"
+
+
 def cases(small: bool):
     k = jax.random.key(0)
     bf = jnp.bfloat16
@@ -83,11 +93,16 @@ def main() -> None:
     print(f"device: {dev.device_kind} ({dev.platform}); roofline: {roof}")
     rows = []
     for name, flops, nbytes, ref_fn, pallas_fn, inputs in cases(args.small or chip is None):
-        row = {"case": name, "xla_ms": bench(ref_fn, *inputs) * 1e3}
+        row = {"case": name, "xla_ms": timed(ref_fn, *inputs)}
         if run_pallas:
-            row["pallas_ms"] = bench(pallas_fn, *inputs) * 1e3
-            row["speedup"] = row["xla_ms"] / row["pallas_ms"]
+            row["pallas_ms"] = timed(pallas_fn, *inputs)
+            if all(isinstance(row[k], float) for k in ("xla_ms", "pallas_ms")):
+                row["speedup"] = row["xla_ms"] / row["pallas_ms"]
         best_ms = row.get("pallas_ms", row["xla_ms"])
+        if not isinstance(best_ms, float):
+            rows.append(row)
+            print(json.dumps(row))
+            continue
         if flops:
             row["pallas_tflops" if run_pallas else "xla_tflops"] = flops / (best_ms / 1e3) / 1e12
             if chip:
